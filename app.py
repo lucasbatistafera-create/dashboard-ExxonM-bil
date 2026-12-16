@@ -17,7 +17,138 @@ from scipy.stats import gaussian_kde
 import dados as D
 
 # --------------------------------------------------------------- configuração
-st.set_page_config(page_title="ExxonMobil · Dashboard", page_icon="🛢️", layout="wide")
+st.set_page_config(page_title="ExxonMobil | Financial Intelligence", page_icon="🛢️", layout="wide")
+
+
+st.markdown("""
+<style>
+:root {
+  --navy: #10263D;
+  --navy-2: #173B5C;
+  --blue: #176B9B;
+  --red: #C62835;
+  --gold: #C5A46D;
+  --ink: #1D2B3A;
+  --muted: #69798B;
+  --line: #DCE4EC;
+  --surface: #FFFFFF;
+  --canvas: #F3F6FA;
+}
+.stApp, [data-testid="stAppViewContainer"] { background: var(--canvas); color: var(--ink); }
+[data-testid="stHeader"] { background: rgba(243,246,250,.88); }
+.block-container { max-width: 1640px; padding: 1.55rem 2.35rem 3rem; }
+h1, h2, h3 { color: var(--navy); letter-spacing: -.025em; }
+h2 { font-size: 1.35rem !important; font-weight: 720 !important; margin-top: 1.2rem !important; }
+h3 { font-size: 1.08rem !important; font-weight: 680 !important; }
+p, label, [data-testid="stMarkdownContainer"] { color: var(--ink); }
+small, .muted { color: var(--muted); }
+
+/* Executive masthead */
+.hero-shell {
+  position: relative; overflow: hidden; color: #F7FAFD;
+  background: linear-gradient(112deg, #0B1E31 0%, #153B5B 62%, #1C4B6C 100%);
+  border: 1px solid rgba(255,255,255,.08); border-radius: 18px;
+  padding: 25px 30px 19px; margin: 0 0 23px;
+  box-shadow: 0 12px 30px rgba(16,38,61,.12);
+}
+.hero-shell:after {
+  content: ""; position: absolute; right: -65px; top: -135px; width: 360px; height: 360px;
+  border: 1px solid rgba(255,255,255,.09); border-radius: 50%;
+  box-shadow: 0 0 0 34px rgba(255,255,255,.025), 0 0 0 70px rgba(255,255,255,.02);
+}
+.hero-top, .hero-main, .hero-bottom { position: relative; z-index: 1; }
+.hero-top { display: flex; align-items: center; gap: 11px; color: #D7E4EF; font-size: .68rem;
+  font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+.hero-mark { display: inline-flex; align-items: center; justify-content: center; width: 31px; height: 31px;
+  border-radius: 9px; color: white; background: var(--red); font-size: 1rem; font-weight: 850; letter-spacing: 0; }
+.hero-tag { margin-left: auto; color: #E8D9BB; border: 1px solid rgba(197,164,109,.5);
+  border-radius: 999px; padding: 6px 11px; letter-spacing: .12em; font-size: .61rem; }
+.hero-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; padding: 25px 0 21px; }
+.hero-eyebrow { color: #AFC5D8; font-size: .68rem; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; margin-bottom: 8px; }
+.hero-title { color: #FFFFFF; font-size: clamp(1.8rem, 3vw, 2.65rem); line-height: 1.1; font-weight: 780; letter-spacing: -.045em; }
+.hero-title span { color: #C7D9E8; font-weight: 420; }
+.hero-copy { color: #D0DCE7 !important; margin: 10px 0 0 !important; max-width: 740px; font-size: .91rem; }
+.hero-period { min-width: 190px; padding: 14px 17px; border-left: 2px solid var(--gold); background: rgba(255,255,255,.055); }
+.hero-period span, .hero-period small { display: block; color: #ADC2D3; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; }
+.hero-period strong { display: block; color: white; font-size: 1.35rem; letter-spacing: .02em; margin: 4px 0; }
+.hero-period small { letter-spacing: .04em; text-transform: none; }
+.hero-bottom { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid rgba(255,255,255,.14);
+  padding-top: 12px; color: #B9CAD8; font-size: .68rem; }
+.hero-bottom strong { color: #F0DDB9; letter-spacing: .11em; }
+
+/* Sidebar */
+[data-testid="stSidebar"] { background: #10263D; border-right: 1px solid #233F59; }
+[data-testid="stSidebar"] > div:first-child { background: #10263D; }
+[data-testid="stSidebar"] * { color: #E4EDF5; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { color: #C3D1DE; }
+.sidebar-brand { display: flex; align-items: center; gap: 11px; padding: 5px 0 20px; margin-bottom: 18px;
+  border-bottom: 1px solid rgba(225,237,247,.15); }
+.sidebar-mark { display: flex; align-items: center; justify-content: center; width: 39px; height: 39px;
+  border-radius: 11px; background: var(--red); color: white !important; font-size: 1.18rem; font-weight: 850; }
+.sidebar-brand strong { display: block; color: white; font-size: .88rem; letter-spacing: .12em; }
+.sidebar-brand small { display: block; color: #9FB4C6; font-size: .58rem; letter-spacing: .15em; margin-top: 3px; }
+.sidebar-kicker { color: #C5A46D !important; font-size: .63rem; letter-spacing: .16em; font-weight: 750; text-transform: uppercase; }
+[data-testid="stSidebar"] h2 { color: white !important; font-size: 1.08rem !important; margin-top: .35rem !important; }
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+[data-testid="stSidebar"] label { color: #D5E1EB !important; font-size: .79rem; font-weight: 600; }
+[data-testid="stSidebar"] [data-baseweb="select"] > div,
+[data-testid="stSidebar"] [data-baseweb="input"] > div { background: #19364F; border-color: #3A566E; }
+[data-testid="stSidebar"] [data-testid="stFileUploader"] section { background: #17344E; border: 1px dashed #55718A; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color: #9EB3C5 !important; }
+[data-testid="stSidebar"] hr { border-color: rgba(225,237,247,.16); }
+
+/* KPI cards */
+[data-testid="stMetric"] { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid #1C6592;
+  border-radius: 13px; padding: 15px 16px 13px; min-height: 108px;
+  box-shadow: 0 4px 14px rgba(28,54,78,.045); }
+[data-testid="stMetricLabel"] { color: #65768A !important; font-size: .70rem !important;
+  font-weight: 720 !important; letter-spacing: .055em; text-transform: uppercase; }
+[data-testid="stMetricValue"] { color: var(--navy) !important; font-size: clamp(1.05rem, 1.65vw, 1.55rem) !important; font-weight: 760 !important; }
+[data-testid="stMetricDelta"] { font-size: .73rem !important; }
+
+/* Navigation */
+[data-testid="stTabs"] { margin-top: 4px; }
+[data-testid="stTabs"] [data-baseweb="tab-list"] {
+  gap: 5px; padding: 6px; background: #E8EEF4; border: 1px solid #DCE4EC;
+  border-radius: 13px; overflow-x: auto; flex-wrap: nowrap;
+}
+[data-testid="stTabs"] button[data-baseweb="tab"] {
+  border-radius: 9px; padding: 9px 13px; color: #526579; font-size: .77rem; font-weight: 680;
+  white-space: nowrap; border: 1px solid transparent; background: transparent;
+}
+[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
+  color: #123653; background: #FFFFFF; border-color: #D7E1EA;
+  box-shadow: 0 2px 7px rgba(16,38,61,.07);
+}
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] { background: var(--red); height: 2px; }
+[data-testid="stTabs"] [data-baseweb="tab-border"] { background: transparent; }
+
+/* Charts, tables and controls */
+[data-testid="stPlotlyChart"] { background: white; border: 1px solid #E1E7EE; border-radius: 14px;
+  padding: 7px 8px 2px; box-shadow: 0 4px 14px rgba(28,54,78,.035); }
+[data-testid="stDataFrame"], [data-testid="stTable"] { border: 1px solid #DCE4EC; border-radius: 11px; overflow: hidden; }
+[data-testid="stExpander"] { background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; }
+[data-testid="stAlert"] { border-radius: 11px; }
+.stButton button, .stDownloadButton button { border-radius: 9px; font-weight: 680; }
+.stButton button[kind="primary"], .stDownloadButton button { background: var(--navy-2); border-color: var(--navy-2); }
+.stButton button[kind="primary"]:hover, .stDownloadButton button:hover { background: #20577F; border-color: #20577F; }
+[data-testid="stWidgetLabel"] p { color: #40546A; font-weight: 650; font-size: .82rem; }
+hr { border-color: #DCE4EC; }
+.footer-line { margin-top: 28px; padding-top: 13px; border-top: 1px solid #DCE4EC; color: #758497;
+  display: flex; justify-content: space-between; gap: 12px; font-size: .68rem; }
+.footer-line strong { color: #41566C; letter-spacing: .08em; }
+@media (max-width: 900px) {
+  .block-container { padding: 1rem .9rem 2rem; }
+  .hero-shell { padding: 20px 18px 16px; }
+  .hero-main { align-items: flex-start; flex-direction: column; padding: 19px 0 16px; }
+  .hero-period { min-width: 0; width: 100%; }
+  .hero-tag { display: none; }
+  .hero-bottom { flex-direction: column; }
+  [data-testid="stMetric"] { min-height: 98px; padding: 12px; }
+}
+</style>
+""", unsafe_allow_html=True)
+
 
 AZUL, VERMELHO, VERDE, LARANJA, CINZA, ROXO = "#1F4E78", "#C00000", "#70AD47", "#ED7D31", "#7F7F7F", "#7030A0"
 CORES = {"Receita": AZUL, "Despesas": VERMELHO, "Lucro": VERDE, "FCO": LARANJA, "Div": "#548235",
@@ -43,11 +174,25 @@ def pct(v: float, d: int = 1) -> str:
 
 
 def layout(fig: go.Figure, titulo: str, altura: int = 420, yaxis_title: str | None = None) -> go.Figure:
-    fig.update_layout(title=titulo, template=TEMPLATE, height=altura, margin=dict(l=10, r=10, t=50, b=10),
-                      legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-                      hovermode="x unified")
+    """Padroniza os gráficos com linguagem visual de research financeiro."""
+    fig.update_layout(
+        title=dict(text=titulo, font=dict(size=15, color="#18344D", family="Arial, sans-serif")),
+        template=TEMPLATE,
+        height=altura,
+        margin=dict(l=18, r=18, t=62, b=24),
+        paper_bgcolor="rgba(255,255,255,0)",
+        plot_bgcolor="#FFFFFF",
+        font=dict(family="Arial, sans-serif", color="#40546A", size=11),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0,
+                    font=dict(size=10, color="#526579")),
+        hovermode="x unified",
+        hoverlabel=dict(bgcolor="#10263D", bordercolor="#10263D", font=dict(color="#FFFFFF", size=11)),
+    )
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#DCE4EC", tickfont=dict(color="#66788A"))
+    fig.update_yaxes(showgrid=True, gridcolor="#EDF1F5", zeroline=False, linecolor="#DCE4EC",
+                     tickfont=dict(color="#66788A"))
     if yaxis_title:
-        fig.update_yaxes(title=yaxis_title)
+        fig.update_yaxes(title=yaxis_title, title_font=dict(color="#65768A", size=11))
     return fig
 
 
@@ -73,7 +218,14 @@ def fonte_padrao() -> Path | None:
 
 # --------------------------------------------------------------- barra lateral
 with st.sidebar:
-    st.header("⚙️ Controles")
+    st.markdown("""
+    <div class="sidebar-brand">
+      <div class="sidebar-mark">X</div>
+      <div><strong>EXXONMOBIL</strong><small>FINANCIAL RESEARCH TERMINAL</small></div>
+    </div>
+    <div class="sidebar-kicker">Controles do relatório</div>
+    """, unsafe_allow_html=True)
+    st.header("Parâmetros da análise")
     upload = st.file_uploader("Usar outra planilha tratada (opcional)", type=["xlsx"],
                               help="Deve ter as abas Base_Anual, Dividendos_Trimestrais e Reservas_Provadas.")
     padrao = fonte_padrao()
@@ -103,13 +255,40 @@ anual = D.filtrar_periodo(anual_full, ini, fim)
 div = base["div"][(base["div"].Ano >= ini) & (base["div"].Ano <= fim)].copy()
 res = base["res"][(base["res"].Ano >= ini) & (base["res"].Ano <= fim)].copy()
 
-# --------------------------------------------------------------- cabeçalho
-st.title("🛢️ ExxonMobil · Painel financeiro 1987–2022")
-st.markdown(f"Período selecionado: **{ini}–{fim}**. Use os controles na barra lateral para filtrar; "
-            "os gráficos e indicadores se atualizam automaticamente.")
+# --------------------------------------------------------------- cabeçalho executivo
+st.markdown(f"""
+<div class="hero-shell">
+  <div class="hero-top">
+    <span class="hero-mark">X</span>
+    <span>ExxonMobil</span>
+    <span>·</span>
+    <span>Energy equity research</span>
+    <span class="hero-tag">FINANCIAL INTELLIGENCE</span>
+  </div>
+  <div class="hero-main">
+    <div>
+      <div class="hero-eyebrow">Análise fundamentalista · NYSE: XOM</div>
+      <div class="hero-title">Painel financeiro <span>e operacional</span></div>
+      <p class="hero-copy">Uma leitura integrada de desempenho, rentabilidade, geração de caixa, dividendos e estrutura de capital.</p>
+    </div>
+    <div class="hero-period">
+      <span>Período em análise</span>
+      <strong>{ini} — {fim}</strong>
+      <small>{fim - ini + 1} anos · Dados anuais e trimestrais</small>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <span><strong>NYSE · XOM</strong> &nbsp; | &nbsp; Pesquisa financeira</span>
+    <span>Valores monetários em US$ · Base histórica 1987–2022</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 
-abas = st.tabs(["📊 Visão geral", "💰 Rentabilidade", "🛢️ Caixa e dividendos", "🏦 Capital e dívida",
-                "📈 Crescimento", "🔬 Estatística", "🧪 Qualidade", "📋 Dados"])
+st.markdown("#### Navegação analítica")
+st.caption("Selecione uma seção para explorar os indicadores, séries históricas e verificações da base.")
+
+abas = st.tabs(["01 · Resumo", "02 · Rentabilidade", "03 · Caixa & dividendos", "04 · Capital",
+                "05 · Crescimento", "06 · Estatística", "07 · Qualidade", "08 · Dados"])
 
 # ============================================================== 1. VISÃO GERAL
 with abas[0]:
@@ -440,3 +619,10 @@ with abas[7]:
     st.dataframe(dv, width="stretch", hide_index=True)
     st.download_button("⬇️ Baixar dividendos (CSV)", data=D.tabela_csv(dv),
                        file_name=f"exxon_dividendos_{ini}_{fim}.csv", mime="text/csv")
+
+st.markdown("""
+<div class="footer-line">
+  <span><strong>EXXONMOBIL · FINANCIAL DASHBOARD</strong> &nbsp; Pesquisa histórica e indicadores fundamentalistas</span>
+  <span>Fonte: base tratada do projeto · Valores sujeitos à cobertura histórica da planilha</span>
+</div>
+""", unsafe_allow_html=True)
